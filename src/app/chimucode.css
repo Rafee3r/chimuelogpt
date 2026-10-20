@@ -1266,6 +1266,11 @@
   background: #17171a;
   border-left: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
+  /* Las reglas de abajo se adaptan al ancho DEL PANEL, no de la ventana:
+     el panel se redimensiona arrastrando, y en una ventana ancha puede
+     quedar angosto igual. */
+  container-type: inline-size;
+  container-name: chimu-panel;
 }
 
 .chimucode-panel-header {
@@ -1284,6 +1289,7 @@
 .chimucode-panel-tabs {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   background: rgba(0, 0, 0, 0.25);
   border-radius: 8px;
   padding: 3px;
@@ -1303,6 +1309,8 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
+  /* "Vista previa" se partía en dos líneas y descuadraba la barra. */
+  white-space: nowrap;
 }
 .chimucode-tab-btn:hover {
   color: #eee;
@@ -1316,6 +1324,34 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Panel angosto: la cabecera pasa a solo iconos ──
+   El contenido de la cabecera medía 525px y el panel por defecto ~436px, así
+   que las acciones se salían por la derecha: justo la X de cerrar el panel
+   quedaba fuera de la pantalla. Bajo 560px las pestañas y "¿Funciona?"
+   muestran solo el icono (el nombre queda en el tooltip), salvo la pestaña
+   activa, que conserva su texto para que se sepa dónde estás. */
+@container chimu-panel (max-width: 560px) {
+  .chimucode-tab-btn:not(.active) span { display: none; }
+  .chimucode-tab-btn:not(.active) { padding: 5px 8px; }
+  .chimucode-feedback-trigger-btn span { display: none; }
+}
+@container chimu-panel (max-width: 400px) {
+  .chimucode-tab-btn span { display: none; }
+  .chimucode-tab-btn { padding: 5px 8px; }
+}
+/* En una laptop de 1024px el panel queda en ~285px y aun solo con iconos la
+   cabecera pedía 306px: la X de cerrar seguía afuera. Se compactan botones,
+   separaciones y márgenes para que quepan las seis acciones. */
+@container chimu-panel (max-width: 340px) {
+  .chimucode-panel-header { padding: 0 8px; gap: 6px; }
+  .chimucode-panel-tabs { padding: 2px; }
+  .chimucode-tab-btn { padding: 5px 6px; }
+  .chimucode-panel-actions { gap: 2px; }
+  .chimucode-panel-icon-btn,
+  .chimucode-feedback-trigger-btn { width: 24px; height: 24px; padding: 0; justify-content: center; }
 }
 
 .chimucode-panel-icon-btn {

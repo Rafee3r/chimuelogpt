@@ -1607,55 +1607,9 @@ export function ChimuCodeView({
         </div>
 
         <div className="chimucode-topbar-right">
-          {/* Selector de modelo real */}
-          <div className="chimucode-model-dropdown-wrap" ref={modelDropdownRef}>
-            <button
-              type="button"
-              className="chimucode-model-btn"
-              onClick={() => setShowModelDropdown(!showModelDropdown)}
-              title="Cambiar modelo de IA"
-            >
-              <span className="chimucode-model-dot" />
-              <span>{currentModelData.shortName}</span>
-              <ChevronDown size={13} />
-            </button>
-
-            {showModelDropdown && (
-              <div className="chimucode-model-menu">
-                {REAL_MODELS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`chimucode-model-item ${model === m.id ? 'active' : ''}`}
-                    onClick={() => {
-                      setModel(m.id);
-                      setShowModelDropdown(false);
-                    }}
-                  >
-                    <span>{m.shortName}</span>
-                    <span className="chimucode-model-sub">{m.desc}</span>
-                    {model === m.id && <Check size={14} />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* GitHub */}
-          <button
-            type="button"
-            className={`chimucode-btn-action ${gitHubUser ? 'connected' : ''}`}
-            onClick={() => {
-              setShowGitHubModal(true);
-              setGitHubFeedback(null);
-            }}
-            title={gitHubUser ? `Conectado a GitHub como @${gitHubUser.login}` : 'Conectar y gestionar con GitHub'}
-          >
-            <GithubIcon size={14} />
-            <span className="chimucode-btn-text">
-              {gitHubUser ? gitHubUser.login : 'GitHub'}
-            </span>
-          </button>
+          {/* Modelo y GitHub viven en el composer, junto a lo que escribes —
+              como en Claude Code—. Antes estaban repetidos aquí arriba y la
+              barra llegaba a seis controles. */}
 
           {/* Descargar */}
           <button
@@ -1699,28 +1653,6 @@ export function ChimuCodeView({
             <span className="chimucode-btn-text">Panel</span>
           </button>
 
-          {/* ¿Funciona? (Feedbacker) */}
-          {files.length > 0 && (
-            <button
-              type="button"
-              className={`chimucode-btn-action ${feedbackMsgId ? 'active' : ''}`}
-              onClick={() => {
-                if (feedbackMsgId) {
-                  setFeedbackMsgId(null);
-                } else {
-                  setFeedbackMsgId('topbar');
-                  setFeedbackReaction(null);
-                  setFeedbackSelectedTag(null);
-                  setFeedbackComment('');
-                  setFeedbackSuccess(false);
-                }
-              }}
-              title="Evaluar funcionamiento del proyecto o reportar errores"
-            >
-              <HelpCircle size={14} />
-              <span className="chimucode-btn-text">¿Funciona?</span>
-            </button>
-          )}
         </div>
       </header>
 
@@ -1734,13 +1666,6 @@ export function ChimuCodeView({
             maxWidth: showRightPanel && files.length > 0 ? `${100 - panelWidthPercent}%` : '100%',
           }}
         >
-          {/* Banner interactivo de Feedback desplegado desde la barra superior */}
-          {feedbackMsgId === 'topbar' && (
-            <div style={{ padding: '8px 20px 0 20px' }}>
-              {renderFeedbackBox('topbar')}
-            </div>
-          )}
-
           {/* Mensajes (min 0, overflow auto, alto restante) */}
           <div className="chimucode-messages-scroll" ref={messagesScrollRef}>
             {renderedMessages.length === 0 && !isGenerating ? (
@@ -2292,7 +2217,7 @@ export function ChimuCodeView({
                 placeholder={
                   isDraggingOver
                     ? 'Suelta los archivos aquí para adjuntarlos...'
-                    : 'Describe qué quieres programar... (Enter para enviar, Shift+Enter para nueva línea)'
+                    : 'Describe qué quieres construir o cambiar…'
                 }
                 disabled={isGenerating}
                 rows={1}
@@ -2406,8 +2331,12 @@ export function ChimuCodeView({
           <div
             className="chimucode-right-panel"
             style={{
-              flex: `0 0 ${panelWidthPercent}%`,
+              /* flex-shrink 1: chat + panel suman 100% y encima va el divisor
+                 de 6px, así que el panel se salía 6px por la derecha. Que el
+                 panel encoja absorbe esa diferencia. */
+              flex: `0 1 ${panelWidthPercent}%`,
               maxWidth: `${panelWidthPercent}%`,
+              minWidth: 0,
             }}
           >
             {/* Header del panel derecho con pestañas de modo */}
@@ -2416,6 +2345,7 @@ export function ChimuCodeView({
                 <button
                   type="button"
                   className={`chimucode-tab-btn ${activeRightTab === 'preview' ? 'active' : ''}`}
+                  title="Vista previa"
                   onClick={() => {
                     if (projectPreviewHtmlFile && !isHtml) {
                       setActivePath(projectPreviewHtmlFile.path);
@@ -2429,6 +2359,7 @@ export function ChimuCodeView({
                 <button
                   type="button"
                   className={`chimucode-tab-btn ${activeRightTab === 'code' ? 'active' : ''}`}
+                  title="Código"
                   onClick={() => setActiveRightTab('code')}
                 >
                   <Code size={13} />
@@ -2437,6 +2368,7 @@ export function ChimuCodeView({
                 <button
                   type="button"
                   className={`chimucode-tab-btn ${activeRightTab === 'console' ? 'active' : ''}`}
+                  title="Consola"
                   onClick={() => setActiveRightTab('console')}
                 >
                   <Terminal size={13} />
